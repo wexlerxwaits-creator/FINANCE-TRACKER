@@ -1,0 +1,2420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Personal Finance Tracker</title>
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-alt: #eef2f0;
+    --text: #1c2824;
+    --muted: #5d6e68;
+    --border: #dce4e0;
+    --primary: #1f6f5c;
+    --primary-soft: #e3f1ed;
+    --income: #1a7a5e;
+    --expense: #c2414b;
+    --transfer: #5b6d82;
+    --healthy: #1f8a65;
+    --close: #c98a1c;
+    --limit: #d9642b;
+    --over: #c2414b;
+    --shadow: 0 2px 10px rgba(20, 40, 34, 0.05);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 14px 96px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.02em;
+  }
+
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  select, input, button, textarea {
+    font-family: inherit;
+    font-size: 0.92rem;
+  }
+
+  .month-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+
+  .btn {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    padding: 8px 13px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .btn:hover { opacity: 0.92; }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: #fdecef;
+    color: var(--expense);
+    border: 1px solid #f7d2d7;
+    padding: 4px 9px;
+    font-size: 0.78rem;
+    border-radius: 8px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--surface-alt);
+    padding: 5px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+
+  .tab-btn {
+    flex: 1 0 auto;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab-btn.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: var(--shadow);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 14px;
+  }
+
+  .card-title {
+    margin: 0 0 12px;
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: 560px) {
+    .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .kpi .label {
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .kpi .value {
+    margin-top: 6px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .kpi.income .value { color: var(--income); }
+  .kpi.spent .value { color: var(--expense); }
+  .kpi.saved .value { color: var(--primary); }
+  .kpi.rate .value { color: var(--text); }
+
+  .insight-banner {
+    background: var(--primary-soft);
+    border: 1px solid #cce3dc;
+    color: #164e40;
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    font-size: 0.93rem;
+    margin-bottom: 14px;
+  }
+
+  .mini-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 560px) {
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .form-grid .full { grid-column: 1 / -1; }
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .filter-bar input, .filter-bar select {
+    flex: 1 1 160px;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+  }
+
+  .date-group {
+    margin-bottom: 14px;
+  }
+
+  .date-header {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 0 0 6px 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .tx-list {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .tx-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    border-bottom: 1px solid var(--surface-alt);
+  }
+  .tx-row:last-child { border-bottom: none; }
+
+  .tx-main { min-width: 0; flex: 1; }
+  .tx-desc { font-weight: 600; font-size: 0.93rem; word-break: break-word; }
+  .tx-meta { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    background: var(--surface-alt);
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .badge.transfer { background: #e8edf2; color: var(--transfer); }
+  .badge.income { background: #e3f3ed; color: var(--income); }
+
+  .tx-right {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .tx-amount { font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  .tx-amount.Income { color: var(--income); }
+  .tx-amount.Expense { color: var(--expense); }
+  .tx-amount.Transfer { color: var(--transfer); }
+
+  .budget-item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--surface-alt);
+  }
+  .budget-item:last-child { border-bottom: none; }
+
+  .budget-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .budget-name { font-weight: 700; font-size: 0.93rem; }
+  .budget-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .budget-input-wrap input {
+    width: 96px;
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-align: right;
+    font-weight: 600;
+  }
+
+  .progress-track {
+    width: 100%;
+    height: 10px;
+    background: var(--surface-alt);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 6px 0;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .budget-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .status-pill {
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .status-healthy { background: #e2f3ec; color: var(--healthy); }
+  .status-close { background: #fbf1dc; color: #9a670e; }
+  .status-limit { background: #fce8de; color: var(--limit); }
+  .status-over { background: #fde6ea; color: var(--over); }
+
+  .cat-bar-row {
+    margin-bottom: 10px;
+  }
+  .cat-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    margin-bottom: 3px;
+  }
+  .cat-bar-track {
+    width: 100%;
+    height: 12px;
+    background: var(--surface-alt);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .cat-bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 6px;
+  }
+
+  .insight-list {
+    margin: 0;
+    padding-left: 18px;
+  }
+  .insight-list li {
+    margin-bottom: 8px;
+    font-size: 0.92rem;
+  }
+
+  .ai-textarea {
+    width: 100%;
+    min-height: 240px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fbfcfc;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    resize: vertical;
+  }
+
+  .copy-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 24px 12px;
+    font-size: 0.9rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.78rem;
+    padding: 18px 12px 24px;
+  }
+
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <h1>Personal Finance Tracker</h1>
+      <p>Simple money tracker for India (&#8377;)</p>
+    </div>
+    <div class="header-controls">
+      <select id="monthSelect" class="month-select" aria-label="Select month"></select>
+      <label class="btn btn-outline" style="cursor:pointer;">
+        Upload CSV
+        <input id="csvInput" type="file" accept=".csv,text/csv" style="display:none;" />
+      </label>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="home">HOME</button>
+    <button class="tab-btn" data-tab="transactions">TRANSACTIONS</button>
+    <button class="tab-btn" data-tab="budgets">BUDGETS</button>
+    <button class="tab-btn" data-tab="insights">INSIGHTS</button>
+    <button class="tab-btn" data-tab="askai">ASK AI</button>
+  </nav>
+
+  <!-- HOME TAB -->
+  <section id="tab-home" class="tab-panel active">
+    <div class="kpi-grid">
+      <div class="kpi income">
+        <div class="label">Income</div>
+        <div class="value" id="homeIncome">&#8377;0</div>
+      </div>
+      <div class="kpi spent">
+        <div class="label">Spent</div>
+        <div class="value" id="homeSpent">&#8377;0</div>
+      </div>
+      <div class="kpi saved">
+        <div class="label">Saved</div>
+        <div class="value" id="homeSaved">&#8377;0</div>
+      </div>
+      <div class="kpi rate">
+        <div class="label">Savings Rate</div>
+        <div class="value" id="homeRate">0%</div>
+      </div>
+    </div>
+
+    <div class="insight-banner" id="homeInsight">Loading insight...</div>
+
+    <div class="card">
+      <div class="card-title">Month Snapshot</div>
+      <div id="homeSnapshot" class="mini-note" style="font-size:0.9rem;color:var(--text);"></div>
+      <div class="mini-note" id="homeTransferNote"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Data Controls</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" id="resetSampleBtn">Reset to Built-in Sample CSV</button>
+      </div>
+      <div class="mini-note">All edits and uploaded CSVs are saved automatically in your browser (localStorage).</div>
+    </div>
+  </section>
+
+  <!-- TRANSACTIONS TAB -->
+  <section id="tab-transactions" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Add Transaction</div>
+      <form id="addTxForm" class="form-grid">
+        <div class="field">
+          <label for="txDate">Date</label>
+          <input id="txDate" type="date" required />
+        </div>
+        <div class="field">
+          <label for="txType">Type</label>
+          <select id="txType" required>
+            <option value="Expense">Expense</option>
+            <option value="Income">Income</option>
+            <option value="Transfer">Transfer (excluded from income/expense)</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label for="txDesc">Description (auto-suggests category)</label>
+          <input id="txDesc" type="text" placeholder="e.g. Swiggy, Uber, Supermarket, Netflix, Amazon" required />
+        </div>
+        <div class="field">
+          <label for="txCategory">Category</label>
+          <input id="txCategory" list="categoryOptions" placeholder="Food & Dining" required />
+          <datalist id="categoryOptions"></datalist>
+        </div>
+        <div class="field">
+          <label for="txAmount">Amount (&#8377;)</label>
+          <input id="txAmount" type="number" min="0" step="0.01" placeholder="250" required />
+        </div>
+        <div class="field">
+          <label for="txMethod">Payment Method</label>
+          <select id="txMethod">
+            <option value="UPI">UPI</option>
+            <option value="Bank transfer">Bank transfer</option>
+            <option value="Debit card">Debit card</option>
+            <option value="Credit card">Credit card</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end;">
+          <button type="submit" class="btn" style="width:100%;">Add Transaction</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="filter-bar">
+      <input id="searchInput" type="search" placeholder="Search description, category, or method..." />
+      <select id="categoryFilter">
+        <option value="ALL">All Categories</option>
+      </select>
+    </div>
+
+    <div id="txGroups"></div>
+  </section>
+
+  <!-- BUDGETS TAB -->
+  <section id="tab-budgets" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Monthly Category Budgets</div>
+      <div class="mini-note" style="margin-bottom:10px;">
+        Status: under 70% Healthy &bull; 70&ndash;90% Getting close &bull; 90&ndash;100% Almost at limit &bull; over 100% Over budget
+      </div>
+      <div id="budgetList"></div>
+    </div>
+  </section>
+
+  <!-- INSIGHTS TAB -->
+  <section id="tab-insights" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Spending by Category (<span id="insightMonthLabel"></span>)</div>
+      <div id="catChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Income vs Spent by Month</div>
+      <div class="svg-wrap" id="monthlyChart"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Key Insights</div>
+      <ul class="insight-list" id="insightSentences"></ul>
+    </div>
+  </section>
+
+  <!-- ASK AI TAB -->
+  <section id="tab-askai" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Ask AI Summary</div>
+      <div class="mini-note" style="margin-bottom:10px;">
+        Copy this summary and paste it into any chatbot to get feedback on your spending and savings.
+      </div>
+      <textarea id="aiSummaryText" class="ai-textarea" readonly></textarea>
+      <div class="copy-row">
+        <button class="btn" id="copySummaryBtn">Copy Summary</button>
+        <span id="copyStatus" class="mini-note" style="margin:0;"></span>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>For learning only. Not financial advice.</footer>
+
+<script>
+(() => {
+  const STORAGE_TX_KEY = 'pft_transactions_v1';
+  const STORAGE_BUDGET_KEY = 'pft_budgets_v1';
+
+  const SAMPLE_DATA = [
+  {
+    "date": "2026-08-01",
+    "description": "Salary - Infopark employer",
+    "category": "Income",
+    "amount": 35000,
+    "type": "Income",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-08-01",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 1058,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-01",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 908,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-02",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 161,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-02",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 178,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-02",
+    "description": "Room rent",
+    "category": "Housing",
+    "amount": 8000,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-03",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 235,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-04",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 276,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-04",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 158,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-04",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 173,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-05",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 2201,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-05",
+    "description": "Netflix",
+    "category": "Subscriptions",
+    "amount": 199,
+    "type": "Expense",
+    "payment_method": "Card"
+  },
+  {
+    "date": "2026-08-05",
+    "description": "Jio recharge",
+    "category": "Utilities",
+    "amount": 349,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-05",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 193,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-06",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 420,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-06",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 274,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-07",
+    "description": "Transfer to savings account",
+    "category": "Transfer",
+    "amount": 5000,
+    "type": "Transfer",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-08-08",
+    "description": "Books",
+    "category": "Education",
+    "amount": 531,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-09",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 495,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-09",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 290,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-09",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 233,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-10",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 446,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-10",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 619,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-10",
+    "description": "Bus pass",
+    "category": "Transport",
+    "amount": 500,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-10",
+    "description": "Two-wheeler EMI",
+    "category": "EMI / Loans",
+    "amount": 3200,
+    "type": "Expense",
+    "payment_method": "Auto-debit"
+  },
+  {
+    "date": "2026-08-11",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 212,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-11",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 2269,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-13",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 403,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-13",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 118,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-15",
+    "description": "Books",
+    "category": "Education",
+    "amount": 348,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-15",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 557,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-16",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 288,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-18",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 763,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-21",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 340,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-22",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 411,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-23",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 1126,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-26",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 809,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-26",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 236,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-27",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 806,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-28",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 205,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-29",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 321,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-29",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 389,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-30",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 421,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-30",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 452,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-30",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 285,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-08-31",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 301,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-01",
+    "description": "Salary - Infopark employer",
+    "category": "Income",
+    "amount": 35000,
+    "type": "Income",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-09-02",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 230,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-02",
+    "description": "Pharmacy",
+    "category": "Healthcare",
+    "amount": 437,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-02",
+    "description": "Room rent",
+    "category": "Housing",
+    "amount": 8000,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-03",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 183,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-05",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 458,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-05",
+    "description": "Jio recharge",
+    "category": "Utilities",
+    "amount": 349,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-05",
+    "description": "Netflix",
+    "category": "Subscriptions",
+    "amount": 199,
+    "type": "Expense",
+    "payment_method": "Card"
+  },
+  {
+    "date": "2026-09-05",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 231,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-07",
+    "description": "Transfer to savings account",
+    "category": "Transfer",
+    "amount": 5000,
+    "type": "Transfer",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-09-07",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 218,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-08",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 259,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-09",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 1814,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-10",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 365,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-10",
+    "description": "Two-wheeler EMI",
+    "category": "EMI / Loans",
+    "amount": 3200,
+    "type": "Expense",
+    "payment_method": "Auto-debit"
+  },
+  {
+    "date": "2026-09-11",
+    "description": "Books",
+    "category": "Education",
+    "amount": 608,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-12",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 373,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-13",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 63,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-13",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 202,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-14",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 302,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-16",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 418,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-17",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 224,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-18",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 200,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-18",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 199,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-18",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 186,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-19",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 395,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-19",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 313,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-19",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 938,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-20",
+    "description": "Pharmacy",
+    "category": "Healthcare",
+    "amount": 491,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-20",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 344,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-22",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 283,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-22",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 205,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-22",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 468,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-24",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 427,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-25",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 563,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-26",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 247,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-26",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 140,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-27",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 875,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-28",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 80,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-28",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 284,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-29",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 79,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-29",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 337,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-29",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 989,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-29",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 183,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-30",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 288,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-09-30",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 180,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-01",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 614,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-01",
+    "description": "Salary - Infopark employer",
+    "category": "Income",
+    "amount": 35000,
+    "type": "Income",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-10-02",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 1668,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-02",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 417,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-02",
+    "description": "Room rent",
+    "category": "Housing",
+    "amount": 8000,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-05",
+    "description": "Netflix",
+    "category": "Subscriptions",
+    "amount": 199,
+    "type": "Expense",
+    "payment_method": "Card"
+  },
+  {
+    "date": "2026-10-05",
+    "description": "Pharmacy",
+    "category": "Healthcare",
+    "amount": 180,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-05",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 545,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-05",
+    "description": "Jio recharge",
+    "category": "Utilities",
+    "amount": 349,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-05",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 416,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-06",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 588,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-06",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 425,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-06",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 512,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-06",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 580,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-06",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 303,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-07",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 579,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-07",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 2399,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-07",
+    "description": "Transfer to savings account",
+    "category": "Transfer",
+    "amount": 5000,
+    "type": "Transfer",
+    "payment_method": "Bank transfer"
+  },
+  {
+    "date": "2026-10-08",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 139,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-08",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 174,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-10",
+    "description": "Two-wheeler EMI",
+    "category": "EMI / Loans",
+    "amount": 3200,
+    "type": "Expense",
+    "payment_method": "Auto-debit"
+  },
+  {
+    "date": "2026-10-11",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 83,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-11",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 336,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-11",
+    "description": "Uber",
+    "category": "Transport",
+    "amount": 146,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-12",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 208,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-12",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 1178,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-13",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 484,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-13",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 473,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-15",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 525,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-16",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 223,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-17",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 227,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-17",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 375,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-20",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 224,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-21",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 438,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-21",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 418,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-21",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 263,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-22",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 880,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-24",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 473,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-26",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 475,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-26",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 228,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-26",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 476,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-27",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 633,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-29",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 194,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-29",
+    "description": "Zomato",
+    "category": "Food & Dining",
+    "amount": 207,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-30",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 513,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-30",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 441,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-10-01",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 400,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-01",
+    "description": "Petrol",
+    "category": "Transport",
+    "amount": 345,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-02",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 543,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-03",
+    "description": "Swiggy",
+    "category": "Food & Dining",
+    "amount": 453,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-04",
+    "description": "Supermarket",
+    "category": "Groceries",
+    "amount": 234,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-05",
+    "description": "Bus pass",
+    "category": "Transport",
+    "amount": 843,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-06",
+    "description": "Two-wheeler EMI",
+    "category": "EMI / Loans",
+    "amount": 4000,
+    "type": "Expense",
+    "payment_method": "Auto-debit"
+  },
+  {
+    "date": "2026-11-07",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 450,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-08",
+    "description": "Amazon",
+    "category": "Shopping",
+    "amount": 3000,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-09",
+    "description": "Movie",
+    "category": "Entertainment",
+    "amount": 300,
+    "type": "Expense",
+    "payment_method": "UPI"
+  },
+  {
+    "date": "2026-11-10",
+    "description": "Cafe",
+    "category": "Food & Dining",
+    "amount": 180,
+    "type": "Expense",
+    "payment_method": "UPI"
+  }
+];
+
+  const DEFAULT_BUDGETS = {
+    'Food & Dining': 6000,
+    'Transport': 3000,
+    'Groceries': 5000,
+    'Housing': 8500,
+    'Utilities': 1500,
+    'Subscriptions': 1000,
+    'Shopping': 3000,
+    'Entertainment': 1500,
+    'Healthcare': 1500,
+    'Education': 1500,
+    'EMI / Loans': 3000
+  };
+
+  let transactions = [];
+  let budgets = {};
+  let selectedMonth = '';
+
+  function formatINR(num) {
+    const sign = num < 0 ? '-' : '';
+    const abs = Math.abs(Math.round(num * 100) / 100);
+    const hasDecimals = Math.abs(abs - Math.round(abs)) > 0.001;
+    const formatted = abs.toLocaleString('en-IN', {
+      minimumFractionDigits: hasDecimals ? 2 : 0,
+      maximumFractionDigits: hasDecimals ? 2 : 0
+    });
+    return sign + '\u20B9' + formatted;
+  }
+
+  function formatMonthLabel(ym) {
+    if (!ym || !ym.includes('-')) return ym;
+    const [y, m] = ym.split('-').map(Number);
+    const d = new Date(y, m - 1, 1);
+    return d.toLocaleString('en-IN', { month: 'long', year: 'numeric' });
+  }
+
+  function formatDateHeading(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function escapeHTML(str) {
+    return String(str ?? '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[s]);
+  }
+
+  function suggestCategory(desc) {
+    const d = (desc || '').toLowerCase();
+    if (/swiggy|zomato|cafe|coffee|tea|restaurant|dinner|lunch|breakfast|pizza|burger|biryani/.test(d)) return 'Food & Dining';
+    if (/uber|ola|rapido|petrol|diesel|bus|train|metro|auto|fuel|cab/.test(d)) return 'Transport';
+    if (/supermarket|dmart|bigbasket|blinkit|zepto|grocer|vegetable|milk|fruit/.test(d)) return 'Groceries';
+    if (/netflix|spotify|prime|hotstar|youtube|subscription|icloud/.test(d)) return 'Subscriptions';
+    if (/amazon|flipkart|myntra|ajio|shopping|clothes|shoes|mall/.test(d)) return 'Shopping';
+    if (/rent|room|hostel|pg|housing/.test(d)) return 'Housing';
+    if (/electricity|water|wifi|broadband|recharge|bill|gas/.test(d)) return 'Utilities';
+    if (/movie|cinema|bookmyshow|concert|game|outing/.test(d)) return 'Entertainment';
+    if (/medicine|pharmacy|doctor|hospital|clinic|health/.test(d)) return 'Healthcare';
+    if (/course|book|tuition|exam|college|udemy/.test(d)) return 'Education';
+    if (/emi|loan/.test(d)) return 'EMI / Loans';
+    if (/salary|stipend|bonus|freelance|interest/.test(d)) return 'Income';
+    return '';
+  }
+
+  function makeId() {
+    return 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  }
+
+  function normalizeTx(raw) {
+    return {
+      id: raw.id || makeId(),
+      date: String(raw.date || '').trim(),
+      description: String(raw.description || '').trim(),
+      category: String(raw.category || 'Uncategorized').trim(),
+      amount: Number(raw.amount) || 0,
+      type: String(raw.type || 'Expense').trim(),
+      payment_method: String(raw.payment_method || 'UPI').trim()
+    };
+  }
+
+  function loadState() {
+    try {
+      const savedTx = localStorage.getItem(STORAGE_TX_KEY);
+      if (savedTx) {
+        const parsed = JSON.parse(savedTx);
+        transactions = Array.isArray(parsed) && parsed.length ? parsed.map(normalizeTx) : SAMPLE_DATA.map(normalizeTx);
+      } else {
+        transactions = SAMPLE_DATA.map(normalizeTx);
+      }
+    } catch {
+      transactions = SAMPLE_DATA.map(normalizeTx);
+    }
+
+    try {
+      const savedB = localStorage.getItem(STORAGE_BUDGET_KEY);
+      budgets = savedB ? { ...DEFAULT_BUDGETS, ...JSON.parse(savedB) } : { ...DEFAULT_BUDGETS };
+    } catch {
+      budgets = { ...DEFAULT_BUDGETS };
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_TX_KEY, JSON.stringify(transactions));
+    localStorage.setItem(STORAGE_BUDGET_KEY, JSON.stringify(budgets));
+  }
+
+  function getMonths() {
+    const set = new Set();
+    transactions.forEach(t => {
+      if (t.date && t.date.length >= 7) set.add(t.date.slice(0, 7));
+    });
+    return Array.from(set).sort();
+  }
+
+  function getMonthTx(month) {
+    return transactions.filter(t => t.date.startsWith(month));
+  }
+
+  function calcSummary(list) {
+    let income = 0, spent = 0, transfer = 0;
+    const byCat = {};
+    list.forEach(t => {
+      const amt = Number(t.amount) || 0;
+      if (t.type === 'Income') {
+        income += amt;
+      } else if (t.type === 'Expense') {
+        spent += amt;
+        byCat[t.category] = (byCat[t.category] || 0) + amt;
+      } else if (t.type === 'Transfer') {
+        transfer += amt;
+      }
+    });
+    const saved = income - spent;
+    const rate = income > 0 ? (saved / income) * 100 : 0;
+    const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+    return { income, spent, transfer, saved, rate, byCat, sortedCats };
+  }
+
+  function populateMonthSelect() {
+    const sel = document.getElementById('monthSelect');
+    const months = getMonths();
+    if (!months.length) {
+      sel.innerHTML = '';
+      selectedMonth = '';
+      return;
+    }
+    if (!selectedMonth || !months.includes(selectedMonth)) {
+      selectedMonth = months.includes('2026-10') ? '2026-10' : months[months.length - 1];
+    }
+    sel.innerHTML = months.map(m =>
+      `<option value="${m}" ${m === selectedMonth ? 'selected' : ''}>${formatMonthLabel(m)}</option>`
+    ).join('');
+  }
+
+  function populateCategoryOptions() {
+    const cats = new Set(Object.keys(DEFAULT_BUDGETS));
+    transactions.forEach(t => { if (t.category) cats.add(t.category); });
+    const sorted = Array.from(cats).sort();
+
+    document.getElementById('categoryOptions').innerHTML = sorted
+      .map(c => `<option value="${escapeHTML(c)}"></option>`).join('');
+
+    const filter = document.getElementById('categoryFilter');
+    const current = filter.value || 'ALL';
+    filter.innerHTML = `<option value="ALL">All Categories</option>` +
+      sorted.map(c => `<option value="${escapeHTML(c)}" ${c === current ? 'selected' : ''}>${escapeHTML(c)}</option>`).join('');
+  }
+
+  function renderHome(summary, monthTx) {
+    document.getElementById('homeIncome').textContent = formatINR(summary.income);
+    document.getElementById('homeSpent').textContent = formatINR(summary.spent);
+    document.getElementById('homeSaved').textContent = formatINR(summary.saved);
+    document.getElementById('homeRate').textContent = summary.rate.toFixed(1) + '%';
+
+    const topCat = summary.sortedCats[0];
+    let insight = '';
+    if (summary.income === 0 && summary.spent === 0) {
+      insight = `No income or expense entries recorded for ${formatMonthLabel(selectedMonth)}.`;
+    } else if (summary.saved >= 0) {
+      const topPart = topCat
+        ? ` Your largest expense category is ${topCat[0]} at ${formatINR(topCat[1])}.`
+        : '';
+      insight = `You saved ${formatINR(summary.saved)} (${summary.rate.toFixed(1)}% of income) in ${formatMonthLabel(selectedMonth)}.${topPart}`;
+    } else {
+      insight = `You spent ${formatINR(Math.abs(summary.saved))} more than your income in ${formatMonthLabel(selectedMonth)}. Review your top categories to get back on track.`;
+    }
+    document.getElementById('homeInsight').textContent = insight;
+
+    const expCount = monthTx.filter(t => t.type === 'Expense').length;
+    const incCount = monthTx.filter(t => t.type === 'Income').length;
+    document.getElementById('homeSnapshot').textContent =
+      `${formatMonthLabel(selectedMonth)} has ${incCount} income entry(ies) and ${expCount} expense entry(ies).`;
+
+    document.getElementById('homeTransferNote').textContent = summary.transfer > 0
+      ? `Transfers excluded from Income/Expenses: ${formatINR(summary.transfer)}.`
+      : 'Transfers are excluded from Income and Expense totals.';
+  }
+
+  function renderTransactions(monthTx) {
+    const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+    const catFilter = document.getElementById('categoryFilter').value;
+
+    const filtered = monthTx.filter(t => {
+      if (catFilter !== 'ALL' && t.category !== catFilter) return false;
+      if (!q) return true;
+      return t.description.toLowerCase().includes(q)
+        || t.category.toLowerCase().includes(q)
+        || t.payment_method.toLowerCase().includes(q)
+        || t.type.toLowerCase().includes(q);
+    }).sort((a, b) => b.date.localeCompare(a.date));
+
+    const container = document.getElementById('txGroups');
+    if (!filtered.length) {
+      container.innerHTML = `<div class="card empty">No transactions match your filter in ${formatMonthLabel(selectedMonth)}.</div>`;
+      return;
+    }
+
+    const groups = {};
+    filtered.forEach(t => {
+      if (!groups[t.date]) groups[t.date] = [];
+      groups[t.date].push(t);
+    });
+
+    container.innerHTML = Object.keys(groups).sort((a, b) => b.localeCompare(a)).map(date => {
+      const items = groups[date];
+      const daySpend = items.filter(x => x.type === 'Expense').reduce((s, x) => s + x.amount, 0);
+      const rows = items.map(t => {
+        const prefix = t.type === 'Income' ? '+' : (t.type === 'Expense' ? '-' : '');
+        const badgeClass = t.type === 'Transfer' ? 'transfer' : (t.type === 'Income' ? 'income' : '');
+        return `
+          <div class="tx-row">
+            <div class="tx-main">
+              <div class="tx-desc">${escapeHTML(t.description)}</div>
+              <div class="tx-meta">
+                <span class="badge ${badgeClass}">${escapeHTML(t.type)}</span>
+                ${escapeHTML(t.category)} &bull; ${escapeHTML(t.payment_method)}
+              </div>
+            </div>
+            <div class="tx-right">
+              <div class="tx-amount ${escapeHTML(t.type)}">${prefix}${formatINR(t.amount)}</div>
+              <button class="btn-danger" data-delete-id="${escapeHTML(t.id)}">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="date-group">
+          <div class="date-header">
+            <span>${formatDateHeading(date)}</span>
+            ${daySpend > 0 ? `<span>Spent ${formatINR(daySpend)}</span>` : ''}
+          </div>
+          <div class="tx-list">${rows}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function getBudgetStatus(pct) {
+    if (pct > 100) return { label: 'Over budget', cls: 'status-over', color: 'var(--over)' };
+    if (pct >= 90) return { label: 'Almost at limit', cls: 'status-limit', color: 'var(--limit)' };
+    if (pct >= 70) return { label: 'Getting close', cls: 'status-close', color: 'var(--close)' };
+    return { label: 'Healthy', cls: 'status-healthy', color: 'var(--healthy)' };
+  }
+
+  function renderBudgets(summary) {
+    const cats = new Set(Object.keys(budgets));
+    Object.keys(summary.byCat).forEach(c => cats.add(c));
+    const list = Array.from(cats).sort();
+
+    const container = document.getElementById('budgetList');
+    container.innerHTML = list.map(cat => {
+      const limit = Number(budgets[cat] ?? 0);
+      const spent = summary.byCat[cat] || 0;
+      const pct = limit > 0 ? (spent / limit) * 100 : (spent > 0 ? 101 : 0);
+      const status = getBudgetStatus(pct);
+      const barWidth = Math.min(Math.max(pct, 0), 100);
+
+      return `
+        <div class="budget-item">
+          <div class="budget-top">
+            <div class="budget-name">${escapeHTML(cat)}</div>
+            <div class="budget-input-wrap">
+              <span>Budget &#8377;</span>
+              <input type="number" min="0" step="100" value="${limit}" data-budget-cat="${escapeHTML(cat)}" />
+            </div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${barWidth}%;background:${status.color};"></div>
+          </div>
+          <div class="budget-bottom">
+            <span>Spent ${formatINR(spent)} of ${formatINR(limit)} (${limit > 0 ? pct.toFixed(0) : 0}%)</span>
+            <span class="status-pill ${status.cls}">${status.label}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderInsights(summary) {
+    document.getElementById('insightMonthLabel').textContent = formatMonthLabel(selectedMonth);
+
+    // 1. Category bar chart (plain HTML)
+    const catChart = document.getElementById('catChart');
+    if (!summary.sortedCats.length) {
+      catChart.innerHTML = '<div class="empty">No expenses for this month.</div>';
+    } else {
+      const maxVal = summary.sortedCats[0][1] || 1;
+      catChart.innerHTML = summary.sortedCats.map(([cat, amt]) => {
+        const w = (amt / maxVal) * 100;
+        const share = summary.spent > 0 ? ((amt / summary.spent) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="cat-bar-row">
+            <div class="cat-bar-label">
+              <span><strong>${escapeHTML(cat)}</strong></span>
+              <span>${formatINR(amt)} (${share}%)</span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${w}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // 2. Monthly Income vs Spent (plain SVG)
+    const months = getMonths();
+    const monthlyStats = months.map(m => ({ month: m, ...calcSummary(getMonthTx(m)) }));
+    const maxAmt = Math.max(1000, ...monthlyStats.map(s => Math.max(s.income, s.spent)));
+
+    const chartW = Math.max(360, monthlyStats.length * 105 + 60);
+    const chartH = 220;
+    const padL = 54, padR = 16, padT = 20, padB = 42;
+    const innerW = chartW - padL - padR;
+    const innerH = chartH - padT - padB;
+    const groupW = innerW / Math.max(1, monthlyStats.length);
+    const barW = Math.min(28, Math.max(14, groupW * 0.28));
+
+    let svgBars = '';
+    for (let i = 0; i <= 4; i++) {
+      const v = (maxAmt / 4) * i;
+      const y = padT + innerH - (v / maxAmt) * innerH;
+      svgBars += `<line x1="${padL}" y1="${y}" x2="${chartW - padR}" y2="${y}" stroke="#e3eae7" stroke-width="1" />`;
+      svgBars += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5d6e68">${Math.round(v / 1000)}k</text>`;
+    }
+
+    monthlyStats.forEach((s, idx) => {
+      const cx = padL + idx * groupW + groupW / 2;
+      const incH = (s.income / maxAmt) * innerH;
+      const expH = (s.spent / maxAmt) * innerH;
+      const incY = padT + innerH - incH;
+      const expY = padT + innerH - expH;
+      const shortLabel = s.month.slice(5) + '/' + s.month.slice(2, 4);
+
+      svgBars += `<rect x="${cx - barW - 2}" y="${incY}" width="${barW}" height="${incH}" rx="4" fill="#1a7a5e"></rect>`;
+      svgBars += `<rect x="${cx + 2}" y="${expY}" width="${barW}" height="${expH}" rx="4" fill="#c2414b"></rect>`;
+      svgBars += `<text x="${cx}" y="${chartH - 18}" text-anchor="middle" font-size="11" fill="#1c2824" font-weight="${s.month === selectedMonth ? '700' : '500'}">${shortLabel}</text>`;
+    });
+
+    document.getElementById('monthlyChart').innerHTML = `
+      <svg viewBox="0 0 ${chartW} ${chartH}" width="100%" style="max-width:${chartW}px;display:block;">
+        ${svgBars}
+        <rect x="${padL}" y="2" width="10" height="10" rx="2" fill="#1a7a5e"></rect>
+        <text x="${padL + 15}" y="11" font-size="11" fill="#5d6e68">Income</text>
+        <rect x="${padL + 68}" y="2" width="10" height="10" rx="2" fill="#c2414b"></rect>
+        <text x="${padL + 83}" y="11" font-size="11" fill="#5d6e68">Spent</text>
+      </svg>
+    `;
+
+    // 3. Three calculated insight sentences
+    const insights = [];
+    if (summary.sortedCats.length) {
+      const [topCat, topAmt] = summary.sortedCats[0];
+      const topPct = summary.spent > 0 ? (topAmt / summary.spent) * 100 : 0;
+      insights.push(`${topCat} is your top spending category in ${formatMonthLabel(selectedMonth)} at ${formatINR(topAmt)} (${topPct.toFixed(1)}% of total expenses).`);
+    } else {
+      insights.push(`No expenses are recorded for ${formatMonthLabel(selectedMonth)} yet.`);
+    }
+
+    const overBudget = [];
+    Object.entries(summary.byCat).forEach(([cat, amt]) => {
+      const b = Number(budgets[cat] || 0);
+      if (b > 0 && amt > b) overBudget.push(`${cat} (${formatINR(amt - b)} over)`);
+    });
+    if (overBudget.length) {
+      insights.push(`You are over budget in ${overBudget.length} category(ies): ${overBudget.join(', ')}.`);
+    } else {
+      insights.push(`Every tracked category is currently within its monthly budget for ${formatMonthLabel(selectedMonth)}.`);
+    }
+
+    const idx = months.indexOf(selectedMonth);
+    if (idx > 0) {
+      const prev = calcSummary(getMonthTx(months[idx - 1]));
+      const diff = summary.spent - prev.spent;
+      if (diff > 0) {
+        insights.push(`Your spending increased by ${formatINR(diff)} compared to ${formatMonthLabel(months[idx - 1])}.`);
+      } else if (diff < 0) {
+        insights.push(`Your spending decreased by ${formatINR(Math.abs(diff))} compared to ${formatMonthLabel(months[idx - 1])}.`);
+      } else {
+        insights.push(`Your total spending matched ${formatMonthLabel(months[idx - 1])} exactly.`);
+      }
+    } else {
+      insights.push(`Your savings rate this month is ${summary.rate.toFixed(1)}%, with ${formatINR(summary.saved)} saved.`);
+    }
+
+    document.getElementById('insightSentences').innerHTML = insights.map(i => `<li>${escapeHTML(i)}</li>`).join('');
+  }
+
+  function renderAskAI(summary) {
+    const topLines = summary.sortedCats.slice(0, 6)
+      .map(([cat, amt]) => {
+        const b = Number(budgets[cat] || 0);
+        const pct = summary.spent > 0 ? ((amt / summary.spent) * 100).toFixed(1) : '0.0';
+        return `- ${cat}: ${formatINR(amt)} (${pct}% of expenses${b > 0 ? `, budget ${formatINR(b)}` : ''})`;
+      }).join('\n');
+
+    const text = `Personal Finance Summary — ${formatMonthLabel(selectedMonth)} (India, INR)
+--------------------------------------------------
+Income: ${formatINR(summary.income)}
+Total Spent: ${formatINR(summary.spent)}
+Net Saved: ${formatINR(summary.saved)}
+Savings Rate: ${summary.rate.toFixed(1)}%
+Transfers (excluded from income/expense): ${formatINR(summary.transfer)}
+
+Top Spending Categories:
+${topLines || '- No expenses recorded.'}
+
+Prompt for AI:
+I am a young working professional in India. Based on these numbers, please suggest 3 practical, realistic ways I can improve my savings rate next month without making extreme cuts.`;
+
+    document.getElementById('aiSummaryText').value = text;
+  }
+
+  function renderAll() {
+    populateMonthSelect();
+    populateCategoryOptions();
+    const monthTx = selectedMonth ? getMonthTx(selectedMonth) : [];
+    const summary = calcSummary(monthTx);
+
+    renderHome(summary, monthTx);
+    renderTransactions(monthTx);
+    renderBudgets(summary);
+    renderInsights(summary);
+    renderAskAI(summary);
+  }
+
+  // CSV Parser (handles quoted fields)
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+        else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cell = '';
+          if (ch === '\r') i++;
+        } else if (ch === '\r') {
+          row.push(cell.trim());
+          if (row.some(c => c !== '')) rows.push(row);
+          row = []; cell = '';
+        } else { cell += ch; }
+      }
+    }
+    if (cell.length || row.length) {
+      row.push(cell.trim());
+      if (row.some(c => c !== '')) rows.push(row);
+    }
+    if (rows.length < 2) return [];
+    const headers = rows[0].map(h => h.toLowerCase().trim());
+    return rows.slice(1).map(r => {
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
+      return normalizeTx(obj);
+    }).filter(t => t.date && t.amount >= 0);
+  }
+
+  // Events
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  document.getElementById('monthSelect').addEventListener('change', (e) => {
+    selectedMonth = e.target.value;
+    renderAll();
+  });
+
+  document.getElementById('txDesc').addEventListener('input', (e) => {
+    const suggested = suggestCategory(e.target.value);
+    const catInput = document.getElementById('txCategory');
+    if (suggested) catInput.value = suggested;
+  });
+
+  document.getElementById('addTxForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tx = normalizeTx({
+      date: document.getElementById('txDate').value,
+      description: document.getElementById('txDesc').value,
+      category: document.getElementById('txCategory').value,
+      amount: parseFloat(document.getElementById('txAmount').value),
+      type: document.getElementById('txType').value,
+      payment_method: document.getElementById('txMethod').value
+    });
+    transactions.push(tx);
+    selectedMonth = tx.date.slice(0, 7);
+    saveState();
+    e.target.reset();
+    document.getElementById('txDate').value = tx.date;
+    renderAll();
+  });
+
+  document.getElementById('txGroups').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-delete-id]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-delete-id');
+    transactions = transactions.filter(t => t.id !== id);
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('searchInput').addEventListener('input', () => renderTransactions(getMonthTx(selectedMonth)));
+  document.getElementById('categoryFilter').addEventListener('change', () => renderTransactions(getMonthTx(selectedMonth)));
+
+  document.getElementById('budgetList').addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-budget-cat]');
+    if (!inp) return;
+    const cat = inp.getAttribute('data-budget-cat');
+    budgets[cat] = Math.max(0, Number(inp.value) || 0);
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('csvInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const parsed = parseCSV(String(reader.result || ''));
+      if (parsed.length) {
+        transactions = parsed;
+        saveState();
+        selectedMonth = '';
+        renderAll();
+        alert(`Loaded ${parsed.length} transactions from ${file.name}.`);
+      } else {
+        alert('Could not find valid rows in that CSV. Expected columns: date, description, category, amount, type, payment_method.');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('resetSampleBtn').addEventListener('click', () => {
+    if (!confirm('Reset all data back to the built-in sample CSV?')) return;
+    transactions = SAMPLE_DATA.map(normalizeTx);
+    budgets = { ...DEFAULT_BUDGETS };
+    selectedMonth = '2026-10';
+    saveState();
+    renderAll();
+  });
+
+  document.getElementById('copySummaryBtn').addEventListener('click', async () => {
+    const ta = document.getElementById('aiSummaryText');
+    const status = document.getElementById('copyStatus');
+    try {
+      await navigator.clipboard.writeText(ta.value);
+      status.textContent = 'Copied to clipboard!';
+    } catch {
+      ta.select();
+      document.execCommand('copy');
+      status.textContent = 'Copied!';
+    }
+    setTimeout(() => { status.textContent = ''; }, 2500);
+  });
+
+  // Init
+  loadState();
+  document.getElementById('txDate').value = '2026-10-15';
+  renderAll();
+})();
+</script>
+</body>
+</html>
